@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<link rel="icon" href="image.png" type="image/png">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HEROES & VILLAINS</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #e8e4de;
+    --dark: #0a0a0a;
+    --text: #1a1a1a;
+    --accent: #c8a96e;
+  }
+
+  html { scroll-behavior: auto; }
+
+  body {
+    background: var(--bg);
+    font-family: 'Cormorant Garamond', serif;
+    overflow-x: hidden;
+  }
+
+  .site-header {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 2rem 3rem;
+    pointer-events: none;
+    transition: opacity 0.4s ease;
+  }
+  .site-header .brand {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1rem;
+    letter-spacing: 0.15em;
+    color: var(--text);
+  }
+  .site-header .tagline {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.4rem;
+    letter-spacing: 0.2em;
+    color: var(--text);
+  }
+
+  .v-line {
+    position: fixed;
+    left: 3rem; top: 0; bottom: 0;
+    width: 1px;
+    background: linear-gradient(to bottom, transparent, var(--accent) 30%, var(--accent) 70%, transparent);
+    opacity: 0.2;
+    pointer-events: none;
+    z-index: 10;
+  }
+
+  /* ══ SECTION 1 — Album cover ══ */
+  .scroll-stage {
+    height: 700vh;
+    position: relative;
+  }
+  .sticky-wrap {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: var(--bg);
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .album-card {
+    flex-shrink: 0;
+    position: relative;
+  }
+  .album-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .pa-badge {
+    position: absolute;
+    bottom: -2.2rem;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  .pa-badge .pa-box {
+    border: 1.5px solid var(--text);
+    padding: 2px 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1;
+  }
+  .pa-badge .pa-top { font-family: 'Bebas Neue', sans-serif; font-size: 7px; letter-spacing: 0.05em; }
+  .pa-badge .pa-mid { font-family: 'Bebas Neue', sans-serif; font-size: 13px; letter-spacing: 0.05em; }
+  .pa-badge .pa-bot { font-family: 'Bebas Neue', sans-serif; font-size: 5.5px; letter-spacing: 0.04em; }
+
+  .side-text {
+    flex-shrink: 0;
+    overflow: hidden;
+    width: 0;
+    opacity: 0;
+  }
+  .side-text-inner { width: 260px; padding-left: 2.5rem; padding-right: 1rem; }
+  .side-text-inner .label {
+    font-family: 'Bebas Neue', sans-serif; font-size: 0.7rem;
+    letter-spacing: 0.25em; color: var(--accent); margin-bottom: 0.75rem;
+    opacity: 0; transform: translateY(10px);
+    transition: opacity 0.5s ease 0.15s, transform 0.5s ease 0.15s;
+  }
+  .side-text-inner .title {
+    font-family: 'Bebas Neue', sans-serif; font-size: 2.8rem; line-height: 0.95;
+    color: var(--dark); margin-bottom: 1rem;
+    opacity: 0; transform: translateY(10px);
+    transition: opacity 0.5s ease 0.28s, transform 0.5s ease 0.28s;
+  }
+  .side-text-inner .body {
+    font-family: 'Cormorant Garamond', serif; font-size: 0.95rem; line-height: 1.7;
+    color: var(--text); opacity: 0; transform: translateY(10px);
+    transition: opacity 0.5s ease 0.42s, transform 0.5s ease 0.42s;
+  }
+  .side-text-inner .divider {
+    width: 32px; height: 1px; background: var(--accent); margin: 1.2rem 0;
+    opacity: 0; transform: scaleX(0); transform-origin: left;
+    transition: opacity 0.4s ease 0.55s, transform 0.4s ease 0.55s;
+  }
+  .side-text-inner .meta {
+    font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 0.8rem;
+    color: var(--text); opacity: 0; transition: opacity 0.5s ease 0.65s;
+  }
+  .side-text.visible { opacity: 1; }
+  .side-text.visible .side-text-inner .label,
+  .side-text.visible .side-text-inner .title,
+  .side-text.visible .side-text-inner .body,
+  .side-text.visible .side-text-inner .meta { opacity: 1; transform: translateY(0); }
+  .side-text.visible .side-text-inner .divider { opacity: 1; transform: scaleX(1); }
+
+  /* ══ SECTION 2 — Tracklist ══ */
+  .bottom-content {
+    padding: 1.5rem 0 0;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .bottom-content.show { opacity: 1; transform: translateY(0); }
+  .tracks-label {
+    font-family: 'Bebas Neue', sans-serif; font-size: 0.75rem;
+    letter-spacing: 0.35em; color: var(--accent);
+    text-align: center; margin-bottom: 2.5rem;
+  }
+  .marquee-outer {
+    overflow: hidden; width: 100%; cursor: default;
+    padding-top: 40px; margin-top: -40px;
+  }
+  .marquee-track {
+    display: flex; gap: 2.5rem; width: max-content;
+    animation: marquee 28s linear infinite;
+  }
+  .marquee-track.paused { animation-play-state: paused; }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }
+  }
+  .track-card {
+    flex-shrink: 0; width: 180px; background: var(--dark); color: #e8e4de;
+    padding: 1.4rem 1.2rem 1.2rem; position: relative; cursor: pointer;
+    transform: translateY(0);
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    user-select: none;
+  }
+  .track-card:hover { transform: translateY(-22px); }
+  .track-num { font-family: 'Bebas Neue', sans-serif; font-size: 0.65rem; letter-spacing: 0.2em; color: var(--accent); margin-bottom: 0.6rem; opacity: 0.8; }
+  .track-name { font-family: 'Bebas Neue', sans-serif; font-size: 1.35rem; line-height: 1.05; letter-spacing: 0.04em; margin-bottom: 0.5rem; }
+  .track-feat { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 0.72rem; color: rgba(232,228,222,0.5); line-height: 1.4; }
+  .track-bar { position: absolute; bottom: 0; left: 0; height: 2px; width: 0%; background: var(--accent); transition: width 0.35s ease; }
+  .track-card:hover .track-bar { width: 100%; }
+
+  /* ══ SECTION 3 — Information (dark zoom) ══ */
+  /* Sits right after scroll-stage — no gap, no white flash */
+  .info-stage {
+    height: 600vh;
+    position: relative;
+    /* background matches the dark panel so there's no white peek */
+    background: #0d0c0a;
+  }
+  .info-sticky {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow: hidden;
+    /* dark bg always — kills the white flash entirely */
+    background: #0d0c0a;
+  }
+
+  /* The bg panel is already dark; we just use it for the scale reveal */
+  .info-bg {
+    position: absolute;
+    inset: 0;
+    background: #0d0c0a;
+    transform-origin: center center;
+    will-change: transform, opacity;
+  }
+
+  .info-brand {
+    position: absolute;
+    top: 2rem;
+    left: 3rem;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1rem;
+    letter-spacing: 0.15em;
+    color: var(--text);
+    opacity: 0;
+    z-index: 30;
+    white-space: nowrap;
+  }
+
+  .info-title {
+    position: absolute;
+    top: 2.5rem;
+    left: 3rem;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(4rem, 11vw, 10rem);
+    line-height: 0.88;
+    color: #e8e4de;
+    z-index: 20;
+    opacity: 0;
+  }
+
+  .info-line {
+    position: absolute;
+    left: 3rem;
+    top: clamp(190px, 21vw, 290px);
+    width: 0;
+    height: 1px;
+    background: var(--accent);
+    z-index: 20;
+    opacity: 0;
+  }
+
+  .info-body {
+    position: absolute;
+    top: clamp(205px, 23vw, 310px);
+    left: 3rem;
+    width: clamp(260px, 38vw, 520px);
+    z-index: 20;
+    opacity: 0;
+  }
+  .info-body p {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(0.9rem, 1.3vw, 1.1rem);
+    line-height: 1.9;
+    color: rgba(232,228,222,0.75);
+    margin-bottom: 1.3rem;
+  }
+  .info-body p:last-child { margin-bottom: 0; }
+  .info-body strong { color: var(--accent); font-weight: 400; }
+
+  .info-image {
+    position: absolute;
+    top: 50%;
+    right: 3rem;
+    transform: translateY(-50%);
+    width: clamp(200px, 28vw, 380px);
+    aspect-ratio: 1;
+    z-index: 20;
+    opacity: 0;
+  }
+  .info-image img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+  }
+
+  /* ══ SECTION 4 — Diagonal photos ══ */
+  .diagonal-stage {
+    height: 1800vh;
+    position: relative;
+    background: #0d0c0a;
+  }
+  .diagonal-sticky {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow: hidden;
+    background: #0d0c0a;
+  }
+
+  .diagonal-world {
+    position: absolute;
+    inset: 0;
+    will-change: transform;
+  }
+
+  /* Each photo card */
+  .diag-img {
+    position: absolute;
+    will-change: transform, opacity;
+    opacity: 0;
+    /* subtle frame */
+    border: 1px solid rgba(200,169,110,0.15);
+  }
+  .diag-img img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Photo caption overlay on hover */
+  .diag-img .img-caption {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    padding: 1.2rem 1rem 0.9rem;
+    background: linear-gradient(to top, rgba(10,8,5,0.85) 0%, transparent 100%);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.25em;
+    color: var(--accent);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  .diag-img:hover .img-caption { opacity: 1; }
+
+  /* grain on diagonal section */
+  .diagonal-sticky::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 5;
+    opacity: 0.4;
+  }
+
+  .diag-counter {
+    position: absolute;
+    bottom: 3rem;
+    right: 3rem;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 5rem;
+    line-height: 1;
+    color: rgba(200,169,110,0.12);
+    z-index: 10;
+    letter-spacing: -0.02em;
+    pointer-events: none;
+  }
+  .diag-hint {
+    position: absolute;
+    bottom: 3rem;
+    left: 3rem;
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 0.8rem;
+    letter-spacing: 0.15em;
+    color: rgba(200,169,110,0.35);
+    z-index: 10;
+    pointer-events: none;
+  }
+
+  /* ══ SECTION 5 — Fire ══ */
+  /* The fire-stage just provides scroll height for the fire sequence.
+     The actual fire panel is a fixed overlay that fades in during
+     the last portion of the diagonal section — no jump, no new section feel. */
+  .fire-stage {
+    height: 900vh;
+    position: relative;
+  }
+
+  /* Fixed overlay — sits on top of everything, fades in via JS */
+  .fire-sticky {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    height: 100vh;
+    overflow: hidden;
+    background: #060300;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 50;
+    will-change: opacity;
+    transition: opacity 0s; /* driven by JS, no CSS transition */
+  }
+  /* Once active, allow pointer events */
+  .fire-sticky.fire-active {
+    pointer-events: auto;
+  }
+
+  .fire-floor-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 100% 40% at 50% 100%, rgba(255,60,0,0.35) 0%, transparent 70%),
+      radial-gradient(ellipse 60% 30% at 50% 100%, rgba(255,120,0,0.2) 0%, transparent 60%),
+      linear-gradient(to top, #1a0400 0%, #060300 55%);
+    pointer-events: none;
+  }
+
+  #fireCanvas {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 10;
+    pointer-events: none;
+  }
+
+  .fire-title {
+    position: absolute;
+    bottom: 3rem;
+    left: 3rem;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(3rem, 8vw, 7rem);
+    line-height: 0.88;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(255,100,0,0.5);
+    text-shadow: 0 0 40px rgba(255,80,0,0.3);
+    z-index: 20;
+    opacity: 0;
+    transition: opacity 1s ease;
+    pointer-events: none;
+  }
+  .fire-title.show { opacity: 1; }
+  .fire-title span {
+    color: #ff6600;
+    -webkit-text-stroke: 0px;
+    text-shadow: 0 0 30px rgba(255,100,0,0.8);
+  }
+
+  .fire-sub {
+    position: absolute;
+    bottom: 2rem;
+    right: 3rem;
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 0.9rem;
+    color: rgba(255,160,60,0.5);
+    letter-spacing: 0.15em;
+    z-index: 20;
+    opacity: 0;
+    transition: opacity 0.8s ease 0.6s;
+    pointer-events: none;
+  }
+  .fire-sub.show { opacity: 1; }
+
+  .fire-phrases {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 15;
+  }
+  .fire-phrase {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    text-align: center;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.5rem, 7vw, 6.5rem);
+    line-height: 0.9;
+    color: rgba(232,220,200,0.0);
+    letter-spacing: 0.05em;
+    opacity: 0;
+    transition: opacity 0.6s ease, transform 0.6s ease, color 0.6s ease;
+    white-space: nowrap;
+  }
+  .fire-phrase span { display: block; color: inherit; }
+  .fire-phrase.active {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0px);
+    color: rgba(232,210,170,0.92);
+    text-shadow:
+      0 0 40px rgba(255,120,0,0.6),
+      0 0 80px rgba(200,60,0,0.3),
+      2px 2px 0px rgba(0,0,0,0.8);
+  }
+  .fire-phrase.past {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-20px);
+    color: rgba(232,210,170,0);
+  }
+</style>
+</head>
+<body>
+
+<div class="v-line"></div>
+
+<header class="site-header" id="siteHeader">
+  <span class="brand">HEROES &amp; VILLAINS</span>
+  <span class="tagline">Know more</span>
+</header>
+
+<!-- ══ SECTION 1: Album cover grow ══ -->
+<section class="scroll-stage" id="stage">
+  <div class="sticky-wrap">
+    <div class="row">
+      <div class="album-card" id="card">
+        <img class="album-img" src="image.png" alt="Heroes & Villains">
+        <div class="pa-badge">
+          <div class="pa-box">
+            <span class="pa-top">PARENTAL</span>
+            <span class="pa-mid">ADVISORY</span>
+            <span class="pa-bot">EXPLICIT CONTENT</span>
+          </div>
+        </div>
+      </div>
+      <div class="side-text" id="sideText">
+        <div class="side-text-inner">
+          <div class="label">Album — 2022</div>
+          <div class="title">Heroes &amp;<br>Villains</div>
+          <div class="body">Um encontro entre dois mundos — o fogo e a frieza, a destruição e o controle. Dois homens, dois destinos, uma única batalha que define quem prevalece.</div>
+          <div class="divider"></div>
+          <div class="meta">Explicit Content — Parental Advisory</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tracklist embedded in the sticky wrap so it's always on dark bg -->
+    <div class="bottom-content" id="bottomContent" style="position:absolute;bottom:2rem;left:0;right:0;">
+      <div class="tracks-label">TRACKLIST</div>
+      <div class="marquee-outer">
+        <div class="marquee-track" id="marqueeTrack"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ SECTION 3: Information (dark, zooms in) ══ -->
+<section class="info-stage" id="infoStage">
+  <div class="info-sticky">
+    <div class="info-bg"    id="infoBg"></div>
+    <div class="info-brand" id="infoBrand">HEROES &amp; VILLAINS</div>
+    <h2  class="info-title" id="infoTitle">INFOR<br>MATION</h2>
+    <div class="info-line"  id="infoLine"></div>
+    <div class="info-body"  id="infoBody">
+      <p><strong>Heroes &amp; Villains</strong> é o quinto álbum de estúdio de <strong>Metro Boomin</strong>, lançado em dezembro de 2022. O projeto é uma continuação direta de <em>Not All Heroes Wear Capes</em> (2018) e expande o universo sonoro que transformou Metro no produtor mais influente de sua geração.</p>
+      <p>O álbum foi concebido como uma exploração da dualidade entre heroísmo e vilania — a ideia de que as mesmas forças que criam grandes figuras também as destroem. Cada faixa foi moldada para refletir esse conflito interno, com batidas que alternam entre peso emocional e euforia.</p>
+      <p>Com colaborações de <strong>Future, Travis Scott, Don Toliver, 21 Savage, A$AP Rocky</strong> e outros, Heroes &amp; Villains solidificou Metro Boomin como arquiteto de um sound que define o hip-hop contemporâneo.</p>
+    </div>
+    <div class="info-image" id="infoImage">
+      <img src="image.png" alt="Heroes & Villains cover">
+    </div>
+  </div>
+</section>
+
+<!-- ══ SECTION 4: Diagonal photos ══ -->
+<section class="diagonal-stage" id="diagStage">
+  <div class="diagonal-sticky" id="diagSticky">
+    <!-- Three.js particle bg — behind everything -->
+    <canvas id="threeCanvas" style="position:absolute;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;"></canvas>
+    <canvas id="diagCanvas" style="position:absolute;top:0;left:0;z-index:1;pointer-events:none;"></canvas>
+    <div class="diagonal-world" id="diagWorld" style="z-index:2;">
+
+      <div class="diag-img" id="dImg1">
+        <img src="image3.png" alt="cover 1">
+        <div class="img-caption">Metro Boomin</div>
+      </div>
+
+      <div class="diag-img" id="dImg2">
+        <img src="image4.png" alt="cover 2">
+        <div class="img-caption">Future</div>
+      </div>
+
+      <div class="diag-img" id="dImg3">
+        <img src="image5.png" alt="cover 3">
+        <div class="img-caption">Travis Scott</div>
+      </div>
+
+      <div class="diag-img" id="dImg4">
+        <img src="image6.png" alt="cover 4">
+        <div class="img-caption">21 Savage</div>
+      </div>
+
+    </div>
+    <div class="diag-counter" id="diagCounter">01</div>
+    <div class="diag-hint">scroll to explore</div>
+  </div>
+</section>
+
+<!-- ══ SECTION 5: Fire ══ -->
+<section class="fire-stage" id="fireStage">
+  <div class="fire-sticky" id="fireSticky">
+    <div class="fire-floor-bg"></div>
+    <canvas id="fireCanvas"></canvas>
+    <div class="fire-phrases" id="firePhrases">
+      <div class="fire-phrase" data-at="0.22">THE CITY<br><span>NEVER SLEEPS</span></div>
+      <div class="fire-phrase" data-at="0.48">BORN IN<br><span>THE FLAMES</span></div>
+      <div class="fire-phrase" data-at="0.74">HEROES<br><span>BURN THEM DOWN</span></div>
+    </div>
+    <h2 class="fire-title" id="fireTitle">HEROES<br>&amp; <span>VILLAINS</span></h2>
+    <p class="fire-sub" id="fireSub">when the city burns, legends are born</p>
+  </div>
+</section>
+
+<script>
+/* ══ helpers ══ */
+function eio(t)  { return t<0.5 ? 2*t*t : -1+(4-2*t)*t; }
+function eout(t) { return 1-Math.pow(1-t,3); }
+function cl(v,a,b){ return Math.max(a,Math.min(b,v)); }
+function lerp(a,b,t){ return a+(b-a)*t; }
+function phase(p,start,len){ return cl((p-start)/len,0,1); }
+
+/* ══════════════════════════════════
+   SECTION 1: album cover grow
+══════════════════════════════════ */
+const card    = document.getElementById('card');
+const sideText= document.getElementById('sideText');
+const stage   = document.getElementById('stage');
+const bottomContent = document.getElementById('bottomContent');
+const siteHeader    = document.getElementById('siteHeader');
+const MIN=300, MAX=500, SIDE=320;
+
+function scrollCover() {
+  const p = cl(-stage.getBoundingClientRect().top / (stage.offsetHeight - window.innerHeight), 0, 1);
+  let size, sw;
+  if      (p < 0.45) { size=lerp(MIN,MAX,eio(p/0.45));           sw=0; }
+  else if (p < 0.65) { size=lerp(MAX,SIDE,eio((p-0.45)/0.20));   sw=lerp(0,260,eio((p-0.45)/0.20)); }
+  else               { size=SIDE; sw=260; }
+  card.style.width = card.style.height = size+'px';
+  sideText.style.width = sw+'px';
+  p>=0.65 ? sideText.classList.add('visible') : sideText.classList.remove('visible');
+  p>0.88  ? bottomContent.classList.add('show') : bottomContent.classList.remove('show');
+}
+
+/* ══════════════════════════════════
+   TRACKLIST
+══════════════════════════════════ */
+const tracks = [
+  {num:'01',name:'Superhero',feat:'feat. Future & Metro Boomin'},
+  {num:'02',name:"Creepin'",feat:'feat. 21 Savage & Metro Boomin'},
+  {num:'03',name:'Lock On My Door',feat:'feat. Don Toliver'},
+  {num:'04',name:'Around Me',feat:'feat. Don Toliver'},
+  {num:'05',name:'Feel Like Dat',feat:'feat. Young Thug'},
+  {num:'06',name:'Trance',feat:'feat. Travis Scott & Young Thug'},
+  {num:'07',name:'More Than Anyone',feat:'feat. Don Toliver'},
+  {num:'08',name:'On Time',feat:'feat. John Legend'},
+  {num:'09',name:'Raindrops',feat:'feat. Don Toliver & Nav'},
+  {num:'10',name:'All the Money',feat:'feat. Don Toliver'},
+  {num:'11',name:'Too Many Nights',feat:'feat. Don Toliver & Future'},
+  {num:'12',name:'Niagara Falls',feat:'feat. A$AP Rocky & James Blake'},
+  {num:'13',name:'Worldwide Beautiful',feat:'feat. Don Toliver'},
+];
+const trackEl = document.getElementById('marqueeTrack');
+function makeCard(t){
+  const d=document.createElement('div'); d.className='track-card';
+  d.innerHTML=`<div class="track-num">${t.num}</div><div class="track-name">${t.name}</div><div class="track-feat">${t.feat}</div><div class="track-bar"></div>`;
+  d.addEventListener('mouseenter',()=>trackEl.classList.add('paused'));
+  d.addEventListener('mouseleave',()=>trackEl.classList.remove('paused'));
+  return d;
+}
+[...tracks,...tracks].forEach(t=>trackEl.appendChild(makeCard(t)));
+
+/* ══════════════════════════════════
+   SECTION 3: Information
+   — no more white flash: sticky bg is already #0d0c0a
+   — panel just fades+scales in content, not the bg itself
+══════════════════════════════════ */
+const infoStage = document.getElementById('infoStage');
+const infoBrand = document.getElementById('infoBrand');
+const infoTitle = document.getElementById('infoTitle');
+const infoLine  = document.getElementById('infoLine');
+const infoBody  = document.getElementById('infoBody');
+const infoImage = document.getElementById('infoImage');
+
+function scrollInfo() {
+  const p = cl(-infoStage.getBoundingClientRect().top / (infoStage.offsetHeight - window.innerHeight), 0, 1);
+
+  // Header fades out as we enter this dark section
+  siteHeader.style.opacity = cl(1 - p * 6, 0, 1);
+
+  /* Brand slides left→right and turns gold */
+  const bMovT = phase(p, 0.05, 0.25);
+  const vw    = window.innerWidth;
+  const xL=48, xR=vw-48-200;
+  infoBrand.style.left    = lerp(xL, xR, eout(bMovT))+'px';
+  infoBrand.style.opacity = cl(bMovT * 5, 0, 1);
+  const c1=[232,228,222], c2=[200,169,110];
+  infoBrand.style.color = `rgb(${Math.round(lerp(c1[0],c2[0],bMovT))},${Math.round(lerp(c1[1],c2[1],bMovT))},${Math.round(lerp(c1[2],c2[2],bMovT))})`;
+
+  /* INFORMATION title */
+  const titT = phase(p, 0.20, 0.25);
+  infoTitle.style.opacity   = eout(titT);
+  infoTitle.style.transform = `translateY(${(1-eout(titT))*35}px)`;
+
+  /* Gold line */
+  const linT = phase(p, 0.30, 0.18);
+  infoLine.style.width   = eout(linT)*60+'px';
+  infoLine.style.opacity = linT>0 ? 1 : 0;
+
+  /* Body text */
+  const bodT = phase(p, 0.38, 0.22);
+  infoBody.style.opacity   = eout(bodT);
+  infoBody.style.transform = `translateY(${(1-eout(bodT))*25}px)`;
+
+  /* Album image */
+  const imgT = phase(p, 0.35, 0.22);
+  infoImage.style.opacity   = eout(imgT);
+  infoImage.style.transform = `translateY(calc(-50% + ${(1-eout(imgT))*20}px))`;
+}
+
+/* ══════════════════════════════════
+   SECTION 4: Diagonal photos
+   — smaller images (35vw max)
+   — cleaner framing, centered placement
+══════════════════════════════════ */
+const diagStage   = document.getElementById('diagStage');
+const diagWorld   = document.getElementById('diagWorld');
+const diagCounter = document.getElementById('diagCounter');
+
+const TX = 2.4;
+const TY = 1.2;
+
+function camX(p,W){ return p * TX * W; }
+function camY(p,H){ return Math.sin(p * Math.PI) * TY * H; }
+
+const imgs = [
+  { id:'dImg1', stopP: 0.00 },
+  { id:'dImg2', stopP: 0.27 },
+  { id:'dImg3', stopP: 0.54 },
+  { id:'dImg4', stopP: 0.80 },
+];
+
+// Smaller images — max 35% of viewport width
+const IMG_W_FRAC = 0.32;
+
+function scrollDiag() {
+  const total = diagStage.offsetHeight - window.innerHeight;
+  if (total <= 0) return;
+  const p  = Math.max(0, Math.min(1, -diagStage.getBoundingClientRect().top / total));
+  const W  = window.innerWidth;
+  const H  = window.innerHeight;
+
+  const ox = -camX(p, W);
+  const oy = -camY(p, H);
+  diagWorld.style.transform = `translate(${ox}px, ${oy}px)`;
+
+  imgs.forEach((item) => {
+    const el   = document.getElementById(item.id);
+    const imgW = IMG_W_FRAC * W;
+    const imgH = imgW;
+    const wx = camX(item.stopP, W) + W * 0.5 - imgW * 0.5;
+    const wy = camY(item.stopP, H) + H * 0.5 - imgH * 0.5;
+    el.style.left   = wx + 'px';
+    el.style.top    = wy + 'px';
+    el.style.width  = imgW + 'px';
+    el.style.height = imgH + 'px';
+
+    const dist  = Math.abs(p - item.stopP);
+    const alpha = Math.max(0, 1 - dist / 0.16);
+    const sc    = 0.88 + alpha * 0.12;
+    el.style.opacity   = alpha;
+    el.style.transform = `scale(${sc})`;
+  });
+
+  const idx = Math.min(Math.floor(p / 0.26), 3);
+  diagCounter.textContent = String(idx + 1).padStart(2, '0');
+
+  drawLines(p, W, H);
+
+  // Feed scroll progress to Three.js particle camera
+  if (window._setDiagP) window._setDiagP(p);
+
+  // Fire overlay fades in over the last 30% of the diagonal scroll
+  // so it feels like fire rises up naturally on the same screen
+  const fireOverlayP = Math.max(0, (p - 0.93) / 0.07);
+  const fireSticky = document.getElementById('fireSticky');
+  fireSticky.style.opacity = fireOverlayP;
+  if (fireOverlayP > 0.01) {
+    fireSticky.classList.add('fire-active');
+  } else {
+    fireSticky.classList.remove('fire-active');
+  }
+}
+
+function drawLines(p, W, H) {
+  const canvas = document.getElementById('diagCanvas');
+  if (!canvas) return;
+  if (canvas.width !== W || canvas.height !== H) {
+    canvas.width = W; canvas.height = H;
+  }
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, W, H);
+
+  const pinX = W * 0.5;
+  const pinY = H * 0.5;
+
+  imgs.forEach((item, i) => {
+    const screenX = (item.stopP - p) * TX * W + W * 0.5;
+    const screenY = (Math.sin(item.stopP * Math.PI) - Math.sin(p * Math.PI)) * TY * H + H * 0.5;
+
+    const dist  = Math.abs(p - item.stopP);
+    const alpha = Math.max(0, 1 - dist / 0.20);
+    if (alpha < 0.01) return;
+
+    ctx.beginPath();
+    ctx.moveTo(pinX, pinY);
+    const cpX = (pinX + screenX) / 2 + (i % 2 === 0 ? 40 : -40);
+    const cpY = (pinY + screenY) / 2 - 30;
+    ctx.quadraticCurveTo(cpX, cpY, screenX, screenY);
+    ctx.strokeStyle = `rgba(200,169,110,${alpha * 0.7})`;
+    ctx.lineWidth   = 1.5;
+    ctx.setLineDash([6, 8]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.beginPath();
+    ctx.arc(screenX, screenY, 5, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(200,169,110,${alpha})`;
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(pinX, pinY, 6, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(200,169,110,0.7)';
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(pinX-12, pinY); ctx.lineTo(pinX+12, pinY);
+    ctx.moveTo(pinX, pinY-12); ctx.lineTo(pinX, pinY+12);
+    ctx.strokeStyle = 'rgba(200,169,110,0.4)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  });
+}
+
+/* ══════════════════════════════════
+   SECTION 5: Fire
+   — transition: fire fades in while diagonal is ending
+     no hard scroll-to-reach jump
+══════════════════════════════════ */
+const fireStage  = document.getElementById('fireStage');
+const fireCanvas = document.getElementById('fireCanvas');
+const fCtx       = fireCanvas.getContext('2d');
+const fireTitle  = document.getElementById('fireTitle');
+const fireSub    = document.getElementById('fireSub');
+
+let FW, FH;
+function resizeFire() {
+  FW = fireCanvas.width  = fireCanvas.offsetWidth;
+  FH = fireCanvas.height = fireCanvas.offsetHeight;
+}
+resizeFire();
+window.addEventListener('resize', resizeFire);
+
+class Particle {
+  constructor(x, y, type) { this.reset(x, y, type); }
+  reset(x, y, type) {
+    this.type  = type;
+    this.x     = x + (Math.random()-0.5)*40;
+    this.y     = y;
+    this.vx    = (Math.random()-0.5)*1.8;
+    this.vy    = -(1.5 + Math.random()*3.5);
+    this.life  = 1;
+    this.decay = type==='smoke' ? 0.008+Math.random()*0.005
+               : type==='ember' ? 0.018+Math.random()*0.01
+               :                  0.014+Math.random()*0.008;
+    this.size  = type==='smoke' ? 28+Math.random()*30
+               : type==='ember' ? 2+Math.random()*3
+               :                  18+Math.random()*22;
+    this.swing = (Math.random()-0.5)*0.06;
+  }
+  update() {
+    this.vx += this.swing; this.vx *= 0.98;
+    this.x  += this.vx;   this.y  += this.vy;
+    this.life -= this.decay;
+    if (this.type==='smoke') this.size+=0.5;
+    if (this.type==='flame') this.size*=0.992;
+  }
+  draw(ctx, alpha) {
+    const a = this.life * alpha;
+    if (a<=0) return;
+    ctx.save(); ctx.globalAlpha=a;
+    if (this.type==='flame') {
+      const g=ctx.createRadialGradient(this.x,this.y,0,this.x,this.y,this.size);
+      g.addColorStop(0,`rgba(255,255,180,${a})`);
+      g.addColorStop(0.3,`rgba(255,140,0,${a*0.9})`);
+      g.addColorStop(0.7,`rgba(200,40,0,${a*0.5})`);
+      g.addColorStop(1,'rgba(80,0,0,0)');
+      ctx.fillStyle=g; ctx.beginPath();
+      ctx.ellipse(this.x,this.y,this.size*0.5,this.size,0,0,Math.PI*2); ctx.fill();
+    } else if (this.type==='ember') {
+      ctx.fillStyle=`rgba(255,${120+Math.random()*80},0,${a})`;
+      ctx.beginPath(); ctx.arc(this.x,this.y,this.size,0,Math.PI*2); ctx.fill();
+    } else {
+      const g=ctx.createRadialGradient(this.x,this.y,0,this.x,this.y,this.size);
+      g.addColorStop(0,`rgba(60,40,30,${a*0.18})`); g.addColorStop(1,'rgba(20,10,5,0)');
+      ctx.fillStyle=g; ctx.beginPath(); ctx.arc(this.x,this.y,this.size,0,Math.PI*2); ctx.fill();
+    }
+    ctx.restore();
+  }
+}
+
+const particles = [];
+const MAX_P = 220;
+function spawnAt(x, y, count) {
+  for (let i=0;i<count;i++) {
+    const t=Math.random();
+    const type=t<0.55?'flame':t<0.80?'smoke':'ember';
+    const dead=particles.find(p=>p.life<=0);
+    if (dead) dead.reset(x,y,type);
+    else if (particles.length<MAX_P) particles.push(new Particle(x,y,type));
+  }
+}
+
+function drawLogs(cx,y,alpha) {
+  fCtx.save(); fCtx.globalAlpha=alpha;
+  fCtx.strokeStyle='#3a1f0a'; fCtx.lineWidth=14; fCtx.lineCap='round';
+  fCtx.beginPath(); fCtx.moveTo(cx-70,y-8); fCtx.lineTo(cx+50,y+4); fCtx.stroke();
+  fCtx.beginPath(); fCtx.moveTo(cx+70,y-8); fCtx.lineTo(cx-50,y+4); fCtx.stroke();
+  const g=fCtx.createRadialGradient(cx,y,0,cx,y,120);
+  g.addColorStop(0,'rgba(255,80,0,0.35)'); g.addColorStop(0.5,'rgba(200,40,0,0.15)'); g.addColorStop(1,'rgba(0,0,0,0)');
+  fCtx.fillStyle=g; fCtx.beginPath(); fCtx.ellipse(cx,y+10,120,30,0,0,Math.PI*2); fCtx.fill();
+  fCtx.restore();
+}
+
+let animFrame;
+function animateFire(flameX, flameY, campX, campY, scrollP) {
+  cancelAnimationFrame(animFrame);
+  const landP = Math.max(0,(scrollP-0.80)/0.20);
+  const fireAlpha = 1-landP*0.6;
+  const intensity = 1-landP*0.5;
+  spawnAt(flameX,flameY,Math.floor(6*intensity));
+  spawnAt(campX,campY,Math.floor(3+landP*5));
+
+  fCtx.clearRect(0,0,FW,FH);
+  const floorG=fCtx.createRadialGradient(campX,FH,0,campX,FH*0.85,300);
+  floorG.addColorStop(0,`rgba(255,60,0,${0.08+landP*0.35})`);
+  floorG.addColorStop(0.5,`rgba(200,30,0,${0.05+landP*0.15})`);
+  floorG.addColorStop(1,'rgba(0,0,0,0)');
+  fCtx.fillStyle=floorG; fCtx.fillRect(0,0,FW,FH);
+
+  drawLogs(campX,campY,0.3+landP*0.7);
+  particles.forEach(p=>{
+    p.update();
+    const isCamp=p.y>FH*0.75;
+    p.draw(fCtx,isCamp?1:fireAlpha);
+  });
+
+  animFrame=requestAnimationFrame(()=>animateFire(flameX,flameY,campX,campY,scrollP));
+}
+
+/* Phrases vertical placement */
+const phrases = document.querySelectorAll('.fire-phrase');
+phrases.forEach((el)=>{
+  const at=parseFloat(el.dataset.at);
+  el.style.top=(15+at*65)+'%';
+});
+
+function scrollFire() {
+  const total=fireStage.offsetHeight-window.innerHeight;
+  if (total<=0) return;
+  const p=Math.max(0,Math.min(1,-fireStage.getBoundingClientRect().top/total));
+
+  // Once fire-stage starts scrolling, ensure overlay is fully opaque
+  if (p > 0) {
+    const fireSticky = document.getElementById('fireSticky');
+    fireSticky.style.opacity = '1';
+    fireSticky.classList.add('fire-active');
+  }
+
+  const campX=FW*0.5, campY=FH*0.90;
+  const flameX=campX+Math.sin(p*Math.PI*4)*25;
+  const flameY=FH*0.10+p*(campY-FH*0.15);
+  animateFire(flameX,flameY,campX,campY,p);
+
+  phrases.forEach((el)=>{
+    const at=parseFloat(el.dataset.at);
+    const dist=Math.abs(p-at);
+    if (dist<0.07)     { el.classList.add('active'); el.classList.remove('past'); }
+    else if (p>at+0.07){ el.classList.remove('active'); el.classList.add('past'); }
+    else               { el.classList.remove('active','past'); }
+  });
+
+  if (p>0.85){ fireTitle.classList.add('show'); fireSub.classList.add('show'); }
+  else       { fireTitle.classList.remove('show'); fireSub.classList.remove('show'); }
+}
+
+/* ══════════════════════════════════
+   LOOP: when fire section ends, jump back to top smoothly
+══════════════════════════════════ */
+let loopLock = false;
+function checkLoop() {
+  const total=fireStage.offsetHeight-window.innerHeight;
+  if (total<=0) return;
+  const p=Math.max(0,Math.min(1,-fireStage.getBoundingClientRect().top/total));
+  if (p >= 0.98 && !loopLock) {
+    loopLock = true;
+    // Fade the whole page out, scroll to top, fade back in
+    document.body.style.transition = 'opacity 0.8s ease';
+    document.body.style.opacity = '0';
+    setTimeout(()=>{
+      window.scrollTo({top:0,behavior:'instant'});
+      setTimeout(()=>{
+        document.body.style.opacity = '1';
+        loopLock = false;
+      }, 100);
+    }, 800);
+  }
+  // Reset lock when user scrolls back before the end
+  if (p < 0.95) loopLock = false;
+}
+
+/* ══════════════════════════════════
+   CAPE (independent) — grows as it flies,
+   parks behind photo 4, stays there.
+
+   BG FIRE (independent) — full size from
+   the start, travels bottom-center of screen,
+   is the same fire that continues in section 5.
+══════════════════════════════════ */
+(function initCape() {
+  const canvas = document.getElementById('threeCanvas');
+  const ctx    = canvas.getContext('2d');
+
+  function resize() {
+    canvas.width  = canvas.offsetWidth;
+    canvas.height = canvas.offsetHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  /* ── CAPE — grows from small, parks behind photo 2 (Future) ── */
+  function drawCape(cx, cy, scale, alpha, t) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(cx, cy);
+    ctx.scale(scale, scale);
+
+    const w = 90, h = 140;
+    const wave  = Math.sin(t * 2.5) * 10;
+    const wave2 = Math.sin(t * 3.1 + 1) * 6;
+
+    // Glow behind cape
+    const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, 90);
+    glow.addColorStop(0,   `rgba(200,50,0,0.30)`);
+    glow.addColorStop(0.5, `rgba(140,25,0,0.12)`);
+    glow.addColorStop(1,   'rgba(0,0,0,0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath(); ctx.arc(0, 0, 90, 0, Math.PI*2); ctx.fill();
+
+    // Main body
+    ctx.beginPath();
+    ctx.moveTo(-w*0.4, -h*0.1);
+    ctx.bezierCurveTo(-w*0.5, -h*0.15, w*0.5, -h*0.15, w*0.4, -h*0.1);
+    ctx.bezierCurveTo(w*0.55+wave,  h*0.2, w*0.45+wave2, h*0.6, w*0.3+wave,  h);
+    ctx.bezierCurveTo(w*0.1, h*1.05+wave2, -w*0.1, h*1.05-wave2, -w*0.3+wave2, h);
+    ctx.bezierCurveTo(-w*0.45-wave, h*0.6, -w*0.55-wave2*0.5, h*0.2, -w*0.4, -h*0.1);
+    ctx.closePath();
+
+    const cg = ctx.createLinearGradient(0, -h*0.1, 0, h);
+    cg.addColorStop(0,   'rgba(160,20,10,0.95)');
+    cg.addColorStop(0.3, 'rgba(120,15,8,0.92)');
+    cg.addColorStop(0.7, 'rgba(70,8,4,0.90)');
+    cg.addColorStop(1,   'rgba(30,3,2,0.88)');
+    ctx.fillStyle = cg;
+    ctx.fill();
+
+    // Fold line
+    ctx.beginPath();
+    ctx.moveTo(-w*0.05, -h*0.08);
+    ctx.bezierCurveTo(-w*0.02+wave*0.3, h*0.3, w*0.04+wave2*0.4, h*0.6, -w*0.02+wave*0.2, h*0.95);
+    ctx.strokeStyle = 'rgba(80,10,5,0.4)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Collar
+    ctx.beginPath();
+    ctx.moveTo(-w*0.4, -h*0.1); ctx.lineTo(w*0.4, -h*0.1);
+    ctx.strokeStyle = 'rgba(200,150,60,0.7)';
+    ctx.lineWidth = 3; ctx.stroke();
+
+    // Clasp
+    ctx.beginPath(); ctx.arc(0, -h*0.1, 7, 0, Math.PI*2);
+    ctx.fillStyle = 'rgba(200,160,60,0.9)'; ctx.fill();
+    ctx.beginPath(); ctx.arc(0, -h*0.1, 4, 0, Math.PI*2);
+    ctx.fillStyle = 'rgba(240,200,80,1)'; ctx.fill();
+
+    ctx.restore();
+  }
+
+  /* State */
+  let diagP = 0;
+  let time  = 0;
+  let capeX = -300, capeY = 0;
+  let arrived = false;
+
+  // photo2 stopP — must match imgs array
+  const PHOTO2_STOP = 0.27;
+
+  function tick() {
+    requestAnimationFrame(tick);
+    time += 0.016;
+
+    const W = canvas.width;
+    const H = canvas.height;
+    ctx.clearRect(0, 0, W, H);
+
+    if (diagP <= 0) return;
+
+    /* ── CAPE ──
+       Phase 1 (diagP < PHOTO2_STOP): flying in from left, growing.
+       Phase 2 (diagP >= PHOTO2_STOP): parked — follows photo2's
+         actual screen position using the same TX/TY camera math,
+         and fades out at the same rate as the photo (dist/0.16). */
+
+    // Photo2 screen position (mirrors scrollDiag math exactly)
+    const photo2ScreenX = (PHOTO2_STOP - diagP) * TX * W + W * 0.5;
+    const photo2ScreenY = (Math.sin(PHOTO2_STOP * Math.PI) - Math.sin(diagP * Math.PI)) * TY * H + H * 0.5;
+
+    // Same alpha the photo uses
+    const dist = Math.abs(diagP - PHOTO2_STOP);
+    const photoAlpha = Math.max(0, 1 - dist / 0.16);
+
+    if (diagP < PHOTO2_STOP) {
+      // Flying: small → full, left → photo2 position
+      const t = diagP / PHOTO2_STOP;
+      const targetX = lerp(W * 0.05, photo2ScreenX, eout(t));
+      const targetY = lerp(H * 0.5,  photo2ScreenY, eout(t));
+      capeX += (targetX - capeX) * 0.08;
+      capeY += (targetY - capeY) * 0.08;
+      const scale = lerp(0.15, 2.8, eout(t));
+      const alpha = Math.min(photoAlpha, t * 3);
+      drawCape(capeX, capeY, scale, alpha, time);
+    } else {
+      // Parked: snap to photo2 screen position, same opacity as photo
+      capeX = photo2ScreenX;
+      capeY = photo2ScreenY;
+      if (photoAlpha > 0.01) {
+        drawCape(capeX, capeY, 2.8, photoAlpha, time);
+      }
+    }
+  }
+  tick();
+
+  window._setDiagP = function(p) { diagP = p; };
+})();
+
+/* ══ Master scroll handler ══ */
+function onScroll() {
+  scrollCover();
+  scrollInfo();
+  scrollDiag();
+  scrollFire();
+  checkLoop();
+}
+
+window.addEventListener('scroll', onScroll, {passive:true});
+onScroll();
+
+// Kick off fire animation even before scrolling
+animateFire(FW*0.5, FH*0.2, FW*0.5, FH*0.88, 0);
+</script>
+</body>
+</html>
